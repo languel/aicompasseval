@@ -6,6 +6,7 @@ import {
   PUBLIC_FIGURES,
   getArchetypeSummary,
   getCompassResult,
+  getFactionSlug,
   getFigurePortraitUrl,
   getModelCompany,
   matchPercent,
@@ -29,6 +30,8 @@ interface EntityItem {
   color: string;
   category?: FigureCategory;
   handle?: string;
+  work?: string;
+  url?: string;
   portraitThumb?: string;
   portraitLarge?: string;
   company?: ModelCompanyInfo | null;
@@ -344,11 +347,16 @@ export function FiguresView({
       kind: 'figure',
       name: f.name,
       initials: makeInitials(f.name),
-      subtitle: `Public figure · ${f.category}`,
+      subtitle:
+        f.category === 'Thinkers'
+          ? 'Thinker · Philosopher / Author'
+          : `Public figure · ${f.category}`,
       scores: f.scores,
       color: '#e8e8e8',
       category: f.category,
       handle: f.handle,
+      work: f.work,
+      url: f.url,
       portraitThumb: getFigurePortraitUrl(f.portrait, false),
       portraitLarge: getFigurePortraitUrl(f.portrait, true),
     }));
@@ -414,6 +422,7 @@ export function FiguresView({
           i.name.toLowerCase().includes(q) ||
           i.subtitle.toLowerCase().includes(q) ||
           (i.handle && i.handle.toLowerCase().includes(q)) ||
+          (i.work && i.work.toLowerCase().includes(q)) ||
           (i.company && i.company.name.toLowerCase().includes(q)),
       )
       .slice(0, 10);
@@ -1137,10 +1146,39 @@ export function FiguresView({
 
               <div className="spotlight-faction">
                 <span className="spotlight-faction-label">FACTION</span>
-                <span className="spotlight-faction-value">
-                  {getArchetypeSummary(spotlightScores)}
-                </span>
+                {(() => {
+                  const slug = getFactionSlug(spotlightScores);
+                  const label = getArchetypeSummary(spotlightScores);
+                  return slug ? (
+                    <a
+                      href={`https://www.paradigm.xyz/research/compass/#factions/${slug}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="spotlight-faction-value spotlight-link"
+                      title="Read this faction's description and reading list on Paradigm AI Compass"
+                    >
+                      {label}
+                      <ExternalLink size={12} />
+                    </a>
+                  ) : (
+                    <span className="spotlight-faction-value">{label}</span>
+                  );
+                })()}
               </div>
+
+              {activeItem?.work && (
+                <p
+                  style={{
+                    fontFamily: 'var(--serif)',
+                    fontSize: 14.5,
+                    color: 'var(--muted)',
+                    margin: '8px 0 2px',
+                    lineHeight: 1.4,
+                  }}
+                >
+                  {activeItem.work}
+                </p>
+              )}
 
               <div className="spotlight-meta-links">
                 {matchWithYou !== null && (
@@ -1157,6 +1195,17 @@ export function FiguresView({
                     <ExternalLink size={11} />
                   </a>
                 )}
+                {activeItem?.url && (
+                  <a
+                    href={activeItem.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="spotlight-link"
+                  >
+                    Bio / Reading
+                    <ExternalLink size={11} />
+                  </a>
+                )}
                 {activeItem?.company && (
                   <a
                     href={activeItem.company.url}
@@ -1169,7 +1218,11 @@ export function FiguresView({
                   </a>
                 )}
                 {activeItem?.kind === 'figure' && (
-                  <span style={{ color: 'var(--soft)' }}>Inferred from public statements</span>
+                  <span style={{ color: 'var(--soft)' }}>
+                    {activeItem.category === 'Thinkers'
+                      ? 'Inferred from published works'
+                      : 'Inferred from public statements'}
+                  </span>
                 )}
               </div>
 

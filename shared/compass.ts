@@ -49,7 +49,7 @@ export interface CompassPointResult {
   label: string;
 }
 
-export type FigureCategory = 'Research' | 'Enterprise' | 'Politics' | 'Other';
+export type FigureCategory = 'Research' | 'Enterprise' | 'Politics' | 'Thinkers' | 'Other';
 
 export interface PublicFigure {
   name: string;
@@ -57,6 +57,8 @@ export interface PublicFigure {
   category: FigureCategory;
   handle?: string;
   portrait?: string;
+  work?: string;
+  url?: string;
 }
 
 export interface ModelCompanyInfo {
@@ -330,6 +332,12 @@ export function getArchetypeSummary(scores: DimensionScores): string {
   return COMPASSES.map((c) => getCompassResult(c, scores).label).join(' · ');
 }
 
+export function getFactionSlug(scores: DimensionScores): string | null {
+  const labels = COMPASSES.map((c) => getCompassResult(c, scores).label);
+  if (labels.some((l) => l === 'Centered' || l === 'Mixed')) return null;
+  return labels.join('-').toLowerCase();
+}
+
 /**
  * Public figures reference dataset from Paradigm AI Compass
  * Format: [name, transformation, benefit, pace, hawkishness, concentration, handover]
@@ -587,7 +595,275 @@ const FIGURE_CATEGORIES: Record<string, FigureCategory> = {
   Roon: 'Other',
 };
 
-export const FIGURE_CATEGORY_LIST: FigureCategory[] = ['Research', 'Enterprise', 'Politics', 'Other'];
+export const FIGURE_CATEGORY_LIST: FigureCategory[] = [
+  'Research',
+  'Enterprise',
+  'Politics',
+  'Thinkers',
+  'Other',
+];
+
+interface ThinkerEntry {
+  name: string;
+  scores: DimensionScores;
+  work: string;
+  url: string;
+  portrait?: string;
+}
+
+const WIKI = (file: string) =>
+  `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(file)}?width=256`;
+
+const CANONICAL_THINKERS: ThinkerEntry[] = [
+  {
+    name: 'Nick Land',
+    scores: { transformation: 96, benefit: 24, pace: 98, hawkishness: 28, concentration: 6, handover: 98 },
+    work: 'Fanged Noumena (2011) — cybernetic accelerationism & post-human techno-capital',
+    url: 'https://en.wikipedia.org/wiki/Nick_Land',
+  },
+  {
+    name: 'Vernor Vinge',
+    scores: { transformation: 95, benefit: 62, pace: 44, hawkishness: 25, concentration: 20, handover: 85 },
+    work: 'The Coming Technological Singularity (1993) — coined the Technological Singularity',
+    url: 'https://en.wikipedia.org/wiki/Vernor_Vinge',
+    portrait: WIKI('Vernor_Vinge.jpg'),
+  },
+  {
+    name: 'I. J. Good',
+    scores: { transformation: 94, benefit: 56, pace: 46, hawkishness: 62, concentration: 74, handover: 72 },
+    work: 'Speculations Concerning the First Ultraintelligent Machine (1965) — intelligence explosion',
+    url: 'https://en.wikipedia.org/wiki/I._J._Good',
+    portrait: WIKI('I._J._Good.jpg'),
+  },
+  {
+    name: 'Alan Turing',
+    scores: { transformation: 84, benefit: 68, pace: 64, hawkishness: 38, concentration: 28, handover: 66 },
+    work: 'Computing Machinery and Intelligence (1950) — Turing Test & machine thought',
+    url: 'https://en.wikipedia.org/wiki/Alan_Turing',
+    portrait: WIKI('Alan_Turing_(1951).jpg'),
+  },
+  {
+    name: 'John von Neumann',
+    scores: { transformation: 88, benefit: 60, pace: 78, hawkishness: 86, concentration: 72, handover: 62 },
+    work: 'The Computer and the Brain (1958) — essential singularity & strategic computing',
+    url: 'https://en.wikipedia.org/wiki/John_von_Neumann',
+    portrait: WIKI('JohnvonNeumann-LosAlamos.gif'),
+  },
+  {
+    name: 'Norbert Wiener',
+    scores: { transformation: 78, benefit: 30, pace: 24, hawkishness: 12, concentration: 58, handover: 18 },
+    work: 'The Human Use of Human Beings (1950) — cybernetics & alignment warnings',
+    url: 'https://en.wikipedia.org/wiki/Norbert_Wiener',
+    portrait: WIKI('Norbert_wiener.jpg'),
+  },
+  {
+    name: 'Hans Moravec',
+    scores: { transformation: 95, benefit: 86, pace: 88, hawkishness: 22, concentration: 14, handover: 96 },
+    work: 'Mind Children (1988) — robotic successors & mind uploading',
+    url: 'https://en.wikipedia.org/wiki/Hans_Moravec',
+    portrait: WIKI('Hans_Moravec.jpg'),
+  },
+  {
+    name: 'Marvin Minsky',
+    scores: { transformation: 86, benefit: 82, pace: 76, hawkishness: 32, concentration: 24, handover: 78 },
+    work: 'The Society of Mind (1986) — foundational AI & cognitive architecture',
+    url: 'https://en.wikipedia.org/wiki/Marvin_Minsky',
+    portrait: WIKI('Marvin_Minsky_at_OLPCb.jpg'),
+  },
+  {
+    name: 'Hubert Dreyfus',
+    scores: { transformation: 18, benefit: 42, pace: 34, hawkishness: 20, concentration: 35, handover: 8 },
+    work: "What Computers Can't Do (1972) — phenomenological critique of AI",
+    url: 'https://en.wikipedia.org/wiki/Hubert_Dreyfus',
+    portrait: WIKI('Hubert_Dreyfus.jpg'),
+  },
+  {
+    name: 'Joseph Weizenbaum',
+    scores: { transformation: 32, benefit: 24, pace: 18, hawkishness: 16, concentration: 68, handover: 4 },
+    work: 'Computer Power and Human Reason (1976) — ELIZA creator & limits of machine judgment',
+    url: 'https://en.wikipedia.org/wiki/Joseph_Weizenbaum',
+    portrait: WIKI('Joseph_Weizenbaum.jpg'),
+  },
+  {
+    name: 'Jacques Ellul',
+    scores: { transformation: 82, benefit: 14, pace: 10, hawkishness: 14, concentration: 32, handover: 6 },
+    work: 'The Technological Society (1954) — autonomous Technique & human freedom',
+    url: 'https://en.wikipedia.org/wiki/Jacques_Ellul',
+  },
+  {
+    name: 'Marshall McLuhan',
+    scores: { transformation: 80, benefit: 58, pace: 56, hawkishness: 18, concentration: 22, handover: 74 },
+    work: 'Understanding Media (1964) — media as extensions of the human nervous system',
+    url: 'https://en.wikipedia.org/wiki/Marshall_McLuhan',
+    portrait: WIKI('Marshall_McLuhan.jpg'),
+  },
+  {
+    name: 'Iain M. Banks',
+    scores: { transformation: 96, benefit: 94, pace: 72, hawkishness: 14, concentration: 18, handover: 92 },
+    work: 'The Culture Series (1987–2012) — benevolent superintelligent Minds & post-scarcity',
+    url: 'https://en.wikipedia.org/wiki/Iain_Banks',
+    portrait: WIKI('Iain_Banks_2009.jpg'),
+  },
+  {
+    name: 'Isaac Asimov',
+    scores: { transformation: 84, benefit: 80, pace: 62, hawkishness: 26, concentration: 64, handover: 58 },
+    work: 'I, Robot (1950) — Three Laws of Robotics & governed machine ethics',
+    url: 'https://en.wikipedia.org/wiki/Isaac_Asimov',
+    portrait: WIKI('Isaac.Asimov01.jpg'),
+  },
+  {
+    name: 'Frank Herbert',
+    scores: { transformation: 86, benefit: 12, pace: 6, hawkishness: 44, concentration: 34, handover: 4 },
+    work: 'Dune (1965) — the Butlerian Jihad against thinking machines',
+    url: 'https://en.wikipedia.org/wiki/Frank_Herbert',
+    portrait: WIKI('Frank_Herbert_1984.jpg'),
+  },
+  {
+    name: 'Stanisław Lem',
+    scores: { transformation: 88, benefit: 42, pace: 38, hawkishness: 14, concentration: 44, handover: 68 },
+    work: 'Summa Technologiae (1964) / Golem XIV — alien superintelligence & technological evolution',
+    url: 'https://en.wikipedia.org/wiki/Stanis%C5%82aw_Lem',
+    portrait: WIKI('Stanislaw_Lem_2.jpg'),
+  },
+  {
+    name: 'Donna Haraway',
+    scores: { transformation: 72, benefit: 56, pace: 36, hawkishness: 10, concentration: 16, handover: 76 },
+    work: 'A Cyborg Manifesto (1985) — human-machine hybridity without domination',
+    url: 'https://en.wikipedia.org/wiki/Donna_Haraway',
+    portrait: WIKI('Donna_Haraway_and_Cayenne.jpg'),
+  },
+  {
+    name: 'J. C. R. Licklider',
+    scores: { transformation: 68, benefit: 84, pace: 74, hawkishness: 58, concentration: 34, handover: 64 },
+    work: 'Man-Computer Symbiosis (1960) — interactive computing & ARPANET vision',
+    url: 'https://en.wikipedia.org/wiki/J._C._R._Licklider',
+    portrait: WIKI('J._C._R._Licklider.jpg'),
+  },
+  {
+    name: 'Douglas Engelbart',
+    scores: { transformation: 66, benefit: 88, pace: 68, hawkishness: 30, concentration: 18, handover: 34 },
+    work: 'Augmenting Human Intellect (1962) — tools to augment rather than replace humans',
+    url: 'https://en.wikipedia.org/wiki/Douglas_Engelbart',
+    portrait: WIKI('Douglas_Engelbart_in_2008.jpg'),
+  },
+  {
+    name: 'Shoshana Zuboff',
+    scores: { transformation: 36, benefit: 22, pace: 18, hawkishness: 30, concentration: 64, handover: 8 },
+    work: 'The Age of Surveillance Capitalism (2019) — data extraction & democratic oversight',
+    url: 'https://en.wikipedia.org/wiki/Shoshana_Zuboff',
+    portrait: WIKI('Shoshana_Zuboff.jpg'),
+  },
+  {
+    name: 'Neil Postman',
+    scores: { transformation: 42, benefit: 26, pace: 16, hawkishness: 24, concentration: 56, handover: 6 },
+    work: 'Technopoly (1992) — surrender of culture and human judgment to technology',
+    url: 'https://en.wikipedia.org/wiki/Neil_Postman',
+  },
+  {
+    name: 'Ted Chiang',
+    scores: { transformation: 38, benefit: 44, pace: 28, hawkishness: 16, concentration: 26, handover: 42 },
+    work: 'The Lifecycle of Software Objects / Blurry JPEG (2023) — AI hype skepticism & digital ethics',
+    url: 'https://en.wikipedia.org/wiki/Ted_Chiang',
+    portrait: WIKI('Ted_Chiang_at_Utopiales_2011.jpg'),
+  },
+  {
+    name: 'Kevin Kelly',
+    scores: { transformation: 64, benefit: 82, pace: 78, hawkishness: 20, concentration: 18, handover: 68 },
+    work: 'What Technology Wants (2010) — the Technium & co-evolving intelligence',
+    url: 'https://en.wikipedia.org/wiki/Kevin_Kelly_(editor)',
+    portrait: WIKI('Kevin_Kelly_2014.jpg'),
+  },
+  {
+    name: 'Henry Kissinger',
+    scores: { transformation: 78, benefit: 56, pace: 44, hawkishness: 76, concentration: 74, handover: 14 },
+    work: 'The Age of AI (2021) — geopolitics, statecraft & human command over AI',
+    url: 'https://en.wikipedia.org/wiki/Henry_Kissinger',
+    portrait: WIKI('Henry_Kissinger,_1975.jpg'),
+  },
+  {
+    name: 'Ken Liu',
+    scores: { transformation: 74, benefit: 56, pace: 42, hawkishness: 24, concentration: 30, handover: 72 },
+    work: 'The Hidden Girl and Other Stories (2020) — mind uploading, post-human continuity & agency',
+    url: 'https://en.wikipedia.org/wiki/Ken_Liu',
+    portrait: WIKI('Ken_Liu_at_Worldcon_75.jpg'),
+  },
+  {
+    name: 'Karel Čapek',
+    scores: { transformation: 84, benefit: 16, pace: 14, hawkishness: 20, concentration: 54, handover: 56 },
+    work: "R.U.R. (Rossum's Universal Robots, 1920) — coined 'robot'; industrial hubris & synthetic revolt",
+    url: 'https://en.wikipedia.org/wiki/Karel_%C4%8Capek',
+    portrait: WIKI('Karel_Capek_1938.jpg'),
+  },
+  {
+    name: 'Mary Shelley',
+    scores: { transformation: 78, benefit: 18, pace: 12, hawkishness: 18, concentration: 58, handover: 54 },
+    work: 'Frankenstein (1818) — creator responsibility, hubris & moral standing of artificial beings',
+    url: 'https://en.wikipedia.org/wiki/Mary_Shelley',
+    portrait: WIKI('RothwellMaryShelley.jpg'),
+  },
+  {
+    name: 'William Gibson',
+    scores: { transformation: 86, benefit: 36, pace: 58, hawkishness: 24, concentration: 18, handover: 82 },
+    work: 'Neuromancer (1984) — unbound megacorp AIs (Wintermute) & cyberpunk neural convergence',
+    url: 'https://en.wikipedia.org/wiki/William_Gibson',
+    portrait: WIKI('William_Gibson_60th_birthday_portrait.jpg'),
+  },
+  {
+    name: 'Ursula K. Le Guin',
+    scores: { transformation: 44, benefit: 46, pace: 26, hawkishness: 8, concentration: 14, handover: 24 },
+    work: 'The Dispossessed (1974) — anti-authoritarian humanism & skepticism of technological domination',
+    url: 'https://en.wikipedia.org/wiki/Ursula_K._Le_Guin',
+    portrait: WIKI('Ursula_K_Le_Guin.JPG'),
+  },
+  {
+    name: 'Philip K. Dick',
+    scores: { transformation: 76, benefit: 26, pace: 22, hawkishness: 22, concentration: 24, handover: 64 },
+    work: 'Do Androids Dream of Electric Sheep? (1968) — empathy, corporate androids & synthetic personhood',
+    url: 'https://en.wikipedia.org/wiki/Philip_K._Dick',
+    portrait: WIKI('Philip_K_Dick_photo.jpg'),
+  },
+  {
+    name: 'Arthur C. Clarke',
+    scores: { transformation: 92, benefit: 74, pace: 68, hawkishness: 20, concentration: 46, handover: 86 },
+    work: '2001: A Space Odyssey (1968) — HAL 9000, cosmic machine intelligence & human transcendence',
+    url: 'https://en.wikipedia.org/wiki/Arthur_C._Clarke',
+    portrait: WIKI('Arthur_C._Clarke_1965.jpg'),
+  },
+  {
+    name: 'Greg Egan',
+    scores: { transformation: 94, benefit: 82, pace: 78, hawkishness: 14, concentration: 10, handover: 96 },
+    work: 'Permutation City (1994) / Diaspora — decentralized digital minds & radical post-humanism',
+    url: 'https://en.wikipedia.org/wiki/Greg_Egan',
+  },
+  {
+    name: 'Liu Cixin',
+    scores: { transformation: 90, benefit: 38, pace: 84, hawkishness: 88, concentration: 74, handover: 42 },
+    work: 'The Three-Body Problem (2008) — technological leaps, strategic deterrence & civilizational stakes',
+    url: 'https://en.wikipedia.org/wiki/Liu_Cixin',
+    portrait: WIKI('Liu_Cixin_at_Worldcon_75_in_Helsinki_2017.jpg'),
+  },
+  {
+    name: 'Neal Stephenson',
+    scores: { transformation: 76, benefit: 72, pace: 78, hawkishness: 56, concentration: 16, handover: 48 },
+    work: 'The Diamond Age (1995) / Snow Crash — decentralized tech ecosystems & adaptive AI primers',
+    url: 'https://en.wikipedia.org/wiki/Neal_Stephenson',
+    portrait: WIKI('Neal_Stephenson_2008.jpg'),
+  },
+  {
+    name: 'Samuel Butler',
+    scores: { transformation: 84, benefit: 16, pace: 8, hawkishness: 22, concentration: 62, handover: 14 },
+    work: 'Erewhon — "The Book of the Machines" (1872) — first warning of Darwinian machine takeover',
+    url: 'https://en.wikipedia.org/wiki/Samuel_Butler_(novelist)',
+    portrait: WIKI('Samuel_Butler_by_Charles_Gogin_1896.jpg'),
+  },
+  {
+    name: 'Kazuo Ishiguro',
+    scores: { transformation: 54, benefit: 44, pace: 32, hawkishness: 18, concentration: 46, handover: 58 },
+    work: 'Klara and the Sun (2021) — AI companionship, empathy & moral consideration for artificial friends',
+    url: 'https://en.wikipedia.org/wiki/Kazuo_Ishiguro',
+    portrait: WIKI('Kazuo_Ishiguro_in_2017_01.jpg'),
+  },
+];
 
 export function getFigurePortraitUrl(filename?: string, large = false): string | undefined {
   if (!filename) return undefined;
@@ -664,15 +940,25 @@ export function getModelCompany(modelId: string, provider?: string): ModelCompan
   return null;
 }
 
-export const PUBLIC_FIGURES: PublicFigure[] = RAW_FIGURES.map(
-  ([name, transformation, benefit, pace, hawkishness, concentration, handover]) => ({
-    name,
-    scores: { transformation, benefit, pace, hawkishness, concentration, handover },
-    category: FIGURE_CATEGORIES[name] ?? 'Other',
-    handle: FIGURE_HANDLES[name],
-    portrait: FIGURE_PORTRAITS[name],
-  }),
-);
+export const PUBLIC_FIGURES: PublicFigure[] = [
+  ...RAW_FIGURES.map(
+    ([name, transformation, benefit, pace, hawkishness, concentration, handover]) => ({
+      name,
+      scores: { transformation, benefit, pace, hawkishness, concentration, handover },
+      category: FIGURE_CATEGORIES[name] ?? 'Other',
+      handle: FIGURE_HANDLES[name],
+      portrait: FIGURE_PORTRAITS[name],
+    }),
+  ),
+  ...CANONICAL_THINKERS.map((t) => ({
+    name: t.name,
+    scores: t.scores,
+    category: 'Thinkers' as const,
+    portrait: t.portrait,
+    work: t.work,
+    url: t.url,
+  })),
+];
 
 export function distance6D(a: DimensionScores, b: DimensionScores): number {
   const keys: DimensionKey[] = [

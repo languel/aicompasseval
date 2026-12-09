@@ -1,6 +1,6 @@
 import { Download, ExternalLink, Image as ImageIcon, Moon, Sun, Trash2, Upload } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
-import { COMPASSES, QUESTIONS } from '../shared/compass';
+import { COMPASSES, PUBLIC_FIGURES, QUESTIONS } from '../shared/compass';
 import type { EvalConfig, EvalProgressEvent, ModelEvalRun } from '../shared/types';
 import { CompassPlot } from './components/CompassPlot';
 import { EvalRunner, type RunProgressState } from './components/EvalRunner';
@@ -540,7 +540,7 @@ export default function App() {
                 onClick={() => setShowPublicFigures((v) => !v)}
               >
                 <span className="dot" />
-                Public Figures (61)
+                Public Figures ({PUBLIC_FIGURES.length})
               </button>
               <button
                 type="button"
