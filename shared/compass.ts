@@ -626,7 +626,7 @@ const CANONICAL_THINKERS: ThinkerEntry[] = [
     scores: { transformation: 95, benefit: 62, pace: 44, hawkishness: 25, concentration: 20, handover: 85 },
     work: 'The Coming Technological Singularity (1993) — coined the Technological Singularity',
     url: 'https://en.wikipedia.org/wiki/Vernor_Vinge',
-    portrait: WIKI('Vernor_Vinge.jpg'),
+    portrait: WIKI('Vernor_Vinge_(cropped).jpg'),
   },
   {
     name: 'I. J. Good',

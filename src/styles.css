@@ -1283,6 +1283,7 @@ a.brand-tag:hover {
   height: 68px;
   border-radius: 50%;
   object-fit: cover;
+  object-position: center 15%;
   border: 1.5px solid var(--ink);
   flex-shrink: 0;
   background: var(--ground);

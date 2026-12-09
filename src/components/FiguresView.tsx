@@ -814,7 +814,7 @@ export function FiguresView({
                               y={cy - r}
                               width={r * 2}
                               height={r * 2}
-                              preserveAspectRatio="xMidYMid slice"
+                              preserveAspectRatio="xMidYMin slice"
                               clipPath={`url(#${clipId})`}
                               filter={desaturated ? 'url(#paradigm-gray)' : undefined}
                               onError={() =>
