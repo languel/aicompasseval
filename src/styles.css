@@ -1048,6 +1048,10 @@ button:disabled {
 .spotlight-head {
   padding-bottom: 16px;
   border-bottom: 1px dotted var(--line);
+  min-height: 224px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
 }
 
 .spotlight-kicker {
@@ -1271,6 +1275,7 @@ a.brand-tag:hover {
   align-items: center;
   gap: 14px;
   margin: 8px 0 10px;
+  min-height: 70px;
 }
 
 .spotlight-portrait {
