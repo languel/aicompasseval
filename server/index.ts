@@ -55,6 +55,8 @@ const ALLOWED_IMAGE_HOSTS = new Set([
   'www.google.com',
   'commons.wikimedia.org',
   'upload.wikimedia.org',
+  'thumb.wikimedia.org',
+  'frc.ri.cmu.edu',
 ]);
 
 app.get('/api/image-proxy', async (req, res) => {
